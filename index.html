@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eko Atunse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm guided tour: one idea per page, one big answer, small print for the curious
+   IDEA Lagos from a night flight, then a picture book you page through problem by problem
+   PICTURE night map with glowing spots; each page has a hands-on simulator
+   COLOUR night lagoon #061423, city gold; one beacon colour per problem; white pages below
+   TYPE Archivo 800 + Archivo
+   LAYOUT hero map, then a reader: progress, page, big Next arrow */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#121417,#f1f1ed);--soft:light-dark(#596069,#aeb4bd);--line:light-dark(#e6e7ea,#262c35);--card:light-dark(#f5f6f8,#161b23);--night:#061423;--gold:#ffd36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:56px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.06;text-wrap:balance;margin:0}
+p{margin:0 0 12px}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}
+nav{position:sticky;top:0;z-index:20;background:#03101c;color:#fff;border-bottom:1px solid #12263a}
+nav .in{display:flex;align-items:center;gap:14px;height:52px;padding:0 max(5vw,16px)}
+nav b{color:var(--gold);font-size:17px;flex:none}
+nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav .links button{flex:none;color:#cfd8e3;background:none;border:0;font-size:14px;padding:8px 10px;border-radius:16px;cursor:pointer;white-space:nowrap}
+nav .links button:hover,nav .links button.on{background:#12263a;color:#fff}
+.hero{background:radial-gradient(120% 80% at 70% 0%,#0e2a45 0%,var(--night) 60%);color:#eef3f8}
+.hero h1{font-size:clamp(32px,4.8vw,56px);max-width:17ch}
+.hero .sub{font-size:18px;color:#b9c7d6;max-width:54ch;margin-top:14px}
+.hero .by{font-size:15px;color:#8fa3b8;margin-top:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:18px 0 14px;scrollbar-width:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #284360;background:#0b1f33;color:#e7eef6;font-weight:600;font-size:15px;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:5px;background:var(--c);box-shadow:0 0 10px var(--c)}
+.chip[aria-pressed=true]{background:#eef3f8;color:#061423;border-color:#eef3f8}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.map{position:relative;width:100%;aspect-ratio:1100/540;border-radius:18px;overflow:hidden;background:var(--night);box-shadow:0 0 0 1px #17314d,0 30px 80px -30px #000}
+.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map text{font-family:Archivo,sans-serif}
+.lt{animation:tw 3.6s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.wave{animation:drift 9s linear infinite}
+@keyframes drift{to{stroke-dashoffset:-240}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.5);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.mk{cursor:pointer}
+.pop{position:absolute;z-index:5;width:min(270px,80%);background:#fff;color:#121417;border-radius:14px;padding:14px 16px 12px;box-shadow:0 18px 50px -10px rgba(0,0,0,.6);transform:translate(-50%,calc(-100% - 18px));animation:popin .25s ease-out}
+.pop.below{transform:translate(-50%,18px)}
+@keyframes popin{from{opacity:0;margin-top:8px}}
+.pop .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4a5260}
+.pop .tag i{width:9px;height:9px;border-radius:5px;background:var(--c)}
+.pop h3{font-size:19px;margin:4px 0}
+.pop p{font-size:15px;margin:0 0 10px;color:#3a414b;line-height:1.4}
+.pop .x{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;font-size:22px;color:#6b7280;cursor:pointer;border-radius:20px}
+.pop .go{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#061423;color:var(--gold);font-weight:600;font-size:15px;cursor:pointer}
+.mapfoot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;font-size:13px;color:#8fa3b8;margin-top:10px}
+/* reader */
+#reader{scroll-margin-top:52px}
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.dots{display:flex;gap:6px}
+.dot{width:30px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dot.on{background:var(--c,var(--ink))}
+.dot.done{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.count{font-size:14px;color:var(--soft);font-weight:600}
+.page{display:none;animation:slide .35s ease-out}
+.page.on{display:block}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--soft);margin-bottom:10px}
+.kicker i{width:12px;height:12px;border-radius:6px;background:var(--c)}
+.top2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:end}
+.page h2{font-size:clamp(30px,4.2vw,46px)}
+.fact{border-left:4px solid var(--c);padding:4px 0 4px 16px}
+.fact b{display:block;font-size:clamp(34px,4.6vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.fact span{display:block;font-size:16px;color:var(--soft);margin-top:6px;line-height:1.4}
+.sim{margin-top:28px;border-radius:18px;padding:clamp(18px,2.6vw,28px);background:color-mix(in srgb,var(--c) 11%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.sim h3{font-size:clamp(20px,2.2vw,26px)}
+.easy{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}
+.easy span{background:var(--bg);border-radius:22px;padding:7px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.easy s{text-decoration:none;color:var(--soft);font-weight:800}
+.easy .lab{background:none;padding:0;color:var(--soft);font-weight:600;font-size:14px}
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:18px;align-items:start}
+.ctrl{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.ctrl label output{font-weight:800}
+input[type=range]{width:100%;height:44px;background:none;accent-color:var(--c);cursor:pointer;margin:0}
+.ans{background:var(--bg);border-radius:14px;padding:18px 20px}
+.ans .lead{font-size:16px;color:var(--soft);margin:0 0 4px}
+.ans .num{font-size:clamp(34px,4.4vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
+.ans .what{font-size:17px;font-weight:600;margin-top:4px}
+.bp{margin-top:14px}
+.bp .lab{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:6px}
+.bp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.bp .row div{font-size:14px;color:var(--soft);line-height:1.35}
+.bp .row b{display:block;font-size:19px;color:var(--ink);font-weight:800;white-space:nowrap}
+.sbtn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;cursor:pointer}
+.sbtn.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.fig{position:relative;width:100%;height:280px;margin-top:12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.drop{animation:fall .9s linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(320px)}}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.say{font-size:19px;font-weight:600;line-height:1.4;margin:14px 0 0}
+.say em{font-style:normal;background:color-mix(in srgb,var(--c) 30%,transparent);padding:0 4px;border-radius:4px}
+.icons{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.ic{width:18px;height:18px;border-radius:4px;background:var(--c)}
+.road{display:flex;flex-wrap:wrap;gap:4px;padding:10px;border-radius:10px;background:#2b2f36;min-height:48px;margin-top:4px}
+.car{width:18px;height:12px;border-radius:3px;background:var(--gold)}
+.car.jam{background:#ff5a4f}
+.lanes .lab{font-size:14px;font-weight:600;color:var(--soft);display:flex;justify-content:space-between;margin-top:8px}
+.scn{display:flex;flex-wrap:wrap;gap:8px}
+.scn .sbtn{border-color:var(--c)}
+.scn .sbtn.ghost{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.flow div{background:var(--bg);border-radius:12px;padding:14px 16px;position:relative}
+.flow div small{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:4px}
+.flow div p{margin:0;font-size:16px;line-height:1.4}
+.proj{margin-top:28px}
+.proj h3{font-size:clamp(20px,2.2vw,26px)}
+.proj .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.pc{border-radius:14px;padding:16px 18px;background:var(--card)}
+.pc small{display:block;font-size:13px;font-weight:600;color:var(--soft)}
+.pc b{display:block;font-size:clamp(24px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0}
+.pc span{font-size:15px;color:var(--soft);line-height:1.4;display:block}
+.pc.s{background:color-mix(in srgb,var(--c) 22%,var(--bg))}
+details.maths{margin-top:18px;font-size:15px;color:var(--soft)}
+details.maths summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+details.maths ul{margin:4px 0 0;padding-left:20px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+.prev{min-height:48px;padding:0 16px;border-radius:12px;border:0;background:none;color:var(--soft);font-weight:600;font-size:15px;cursor:pointer}
+.next{display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:8px 14px 8px 22px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-align:left}
+.next small{display:block;font-size:13px;opacity:.75;font-weight:600}
+.next b{display:block;font-size:19px}
+.next .arr{width:44px;height:44px;border-radius:22px;background:var(--nc,var(--gold));color:#061423;display:grid;place-items:center;font-size:22px;font-weight:800;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(5px)}}
+.wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:20px}
+.wins div{background:var(--card);border-radius:12px;padding:16px}
+.wins b{display:block;font-size:18px}
+.wins span{font-size:15px;color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--night);color:#fff;border-radius:18px;padding:26px}
+.cta h2{font-size:clamp(22px,3vw,30px);max-width:24ch}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--gold);color:#061423;font-weight:600;text-decoration:none}
+footer{background:#03101c;color:#c9d3de;font-size:15px}
+footer a{color:var(--gold)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.src{font-size:14px;color:var(--soft);columns:2 20em;column-gap:28px;padding-left:18px;margin-top:12px}
+.src li{break-inside:avoid;margin-bottom:5px;overflow-wrap:anywhere}
+.src a{color:inherit}
+.scene{width:100%;aspect-ratio:800/360;margin-top:14px;border-radius:14px;overflow:hidden;background:#0b1f33}
+.scene svg{width:100%;height:100%;display:block}
+.flowA{stroke-dasharray:3 13;stroke-linecap:round;animation:flowA .9s linear infinite}
+@keyframes flowA{to{stroke-dashoffset:-16}}
+.smoke{transform-box:fill-box;transform-origin:center;animation:smoke 2.2s ease-out infinite}
+@keyframes smoke{0%{transform:translateY(0) scale(.6);opacity:.8}100%{transform:translateY(-40px) scale(1.6);opacity:0}}
+.carmove{animation:carmove 6s linear infinite}
+@keyframes carmove{from{transform:translateX(-120px)}to{transform:translateX(900px)}}
+.sunspin{transform-box:fill-box;transform-origin:center;animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.steps span{font-size:14px;font-weight:600;padding:6px 12px;border-radius:16px;background:var(--bg);color:var(--soft)}
+.steps span.on{background:var(--c);color:#061423}
+.cap{font-size:17px;font-weight:600;margin:12px 0 0;line-height:1.45}
+body.lvl-simple .expert,body.lvl-simple .bp,body.lvl-simple details.maths{display:none}
+.lvlnote{flex-basis:100%;font-size:14px;color:var(--soft);text-align:right;margin-top:-6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#061423;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:popin .25s ease-out}
+@media(max-width:600px){.lvlnote{text-align:left}}
+.expert{margin-top:24px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.expert>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;min-height:56px}
+.expert>summary::-webkit-details-marker{display:none}
+.expert>summary b{font-size:18px}
+.expert>summary span{font-size:14px;color:var(--soft)}
+.expert>summary .chev{font-size:18px;transition:transform .2s}
+.expert[open]>summary .chev{transform:rotate(180deg)}
+.expert .body{padding:0 20px 20px}
+.expert h4{font-size:16px;margin:18px 0 8px}
+.expert .scroll{overflow-x:auto}
+.expert table{border-collapse:collapse;width:100%;font-size:15px}
+.expert th,.expert td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.expert th{font-size:13px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink)}
+.expert td:nth-child(2){font-weight:700;white-space:nowrap}
+.expert td:nth-child(3){color:var(--soft);font-size:14px}
+.expert ol,.expert ul{margin:0;padding-left:20px}
+.expert li{margin-bottom:8px}
+.expert .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.lvl{display:inline-flex;border:1px solid var(--line);border-radius:22px;padding:3px;margin-left:auto}
+.lvl button{min-height:38px;padding:0 14px;border:0;border-radius:18px;background:none;color:var(--soft);font-weight:600;font-size:14px;cursor:pointer}
+.lvl button.on{background:var(--ink);color:var(--bg)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 25%,transparent);margin-left:8px;vertical-align:middle}
+@media(max-width:860px){.expert .two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.expert table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal!important}.lvl{margin-left:0}}
+@media(max-width:860px){.top2,.simgrid{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.map{aspect-ratio:1/1.08}.proj .cols{grid-template-columns:minmax(0,1fr)}.dot{width:18px}footer .wrap{grid-template-columns:minmax(0,1fr)}.fig{height:230px}.next b{font-size:17px}}
+</style>
+</head>
+<body>
+<nav><div class="in"><b>Eko Atunse</b><div class="links" id="navlinks"></div></div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <h1>See where Lagos hurts. Then see how simply it can heal.</h1>
+  <p class="sub">Tap a glowing spot. Then read one problem at a time, with simple maths you can play with.</p>
+  <p class="by">By Samuel &amp; Hope Aguda · Lagos · November 2026</p>
+  <div class="chips" id="chips" role="group" aria-label="Choose a problem"></div>
+  <div class="map" id="map"><svg id="svg" role="img" aria-label="Night map of Lagos with glowing problem spots"></svg></div>
+  <div class="mapfoot"><span>Simplified map, not to scale. Spots are well-known problem areas, not exact measurements.</span><span>Tap a spot to see the problem</span></div>
+</div></header>
+
+<section class="band" id="reader"><div class="wrap">
+  <div class="prog"><div class="dots" id="dots"></div><span class="count" id="count"></span><div class="lvl" role="group" aria-label="Reading level"><button data-lvl="simple">Simple</button><button data-lvl="rec" class="on">Recommended</button><button data-lvl="all">All details</button></div><div class="lvlnote" id="lvlnote">Recommended: the story for everyone, plus expert detail where officials need it.</div></div>
+  <div id="pages"></div>
+</div></section>
+
+<section class="band" id="easywins" style="background:var(--card)"><div class="wrap">
+  <h2 style="font-size:clamp(28px,3.6vw,40px)">10 easy wins the government can start now</h2>
+  <p style="color:var(--soft);margin-top:10px">No new agency. Little or no new money. Just rules that reward people for doing the right thing.</p>
+  <div class="wins" id="winlist"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="cta"><h2>Want every number, source and the full 17-problem study?</h2><a href="research.html">Read the full research</a></div>
+  <h3 style="margin-top:34px;font-size:20px">Where the numbers come from</h3>
+  <ol class="src" id="srcs"></ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><p><b style="color:#fff">Eko Atunse means "Lagos, repaired".</b></p><p>An independent citizen project by Samuel Abiodun Aguda and Hope Aguda, not affiliated with the Lagos State Government. The calculators use simple, stated assumptions. They show how big an effect could be, not a promise.</p></div>
+  <div><p><b style="color:#fff">Talk to us</b></p><p>LinkedIn: <a href="https://www.linkedin.com/in/byord">linkedin.com/in/byord</a></p><p>Email: samuelaguda77@gmail.com</p></div>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=n=>Math.round(n).toLocaleString('en-US');
+/* friendly rounding: 2 significant figures, words for big numbers */
+const sig=n=>{if(n<100)return n<10?Math.round(n*10)/10:Math.round(n);const p=Math.pow(10,Math.floor(Math.log10(n))-1);return Math.round(n/p)*p};
+const word=n=>{n=sig(n);return n>=1e12?(n/1e12).toString().replace(/\.0$/,'')+' trillion':n>=1e9?(n/1e9).toString()+' billion':n>=1e6?(n/1e6).toString()+' million':nf(n)};
+const naira=n=>'₦'+word(n);
+
+/* ---------- map geometry ---------- */
+const W0=1100,H0=540;
+const pj=([lo,la])=>[(lo-2.95)*1000,(6.70-la)*1600+14];
+const pts=a=>a.map(p=>pj(p).map(v=>v.toFixed(1)).join(',')).join(' ');
+const path=a=>'M'+a.map(p=>pj(p).map(v=>v.toFixed(1)).join(',')).join(' L');
+const mainland=[[2.9,6.72],[4.1,6.72],[4.1,6.575],[3.98,6.572],[3.9,6.555],[3.8,6.56],[3.72,6.565],[3.62,6.58],[3.52,6.592],[3.46,6.585],[3.425,6.56],[3.41,6.535],[3.398,6.51],[3.388,6.49],[3.378,6.47],[3.37,6.455],[3.362,6.44],[3.35,6.425],[3.335,6.41],[3.3,6.402],[3.15,6.398],[2.9,6.392]];
+const pen=[[3.378,6.452],[3.39,6.462],[3.41,6.468],[3.43,6.462],[3.46,6.458],[3.5,6.458],[3.57,6.475],[3.65,6.476],[3.75,6.485],[3.85,6.5],[3.95,6.51],[4.1,6.515],[4.1,6.452],[3.85,6.446],[3.7,6.441],[3.55,6.434],[3.47,6.426],[3.43,6.414],[3.405,6.408],[3.395,6.42],[3.385,6.435]];
+const sea=[[2.9,6.392],[3.15,6.398],[3.3,6.402],[3.335,6.41],[3.37,6.41],[3.405,6.408],[3.43,6.414],[3.47,6.426],[3.55,6.434],[3.7,6.441],[3.85,6.446],[4.1,6.452],[4.1,6.3],[2.9,6.3]];
+const roads=[[[3.405,6.548],[3.398,6.51],[3.39,6.468]],[[3.44,6.437],[3.5,6.445],[3.57,6.462],[3.7,6.462],[3.85,6.468],[3.98,6.47]],[[3.37,6.525],[3.38,6.58],[3.4,6.6],[3.45,6.615],[3.51,6.625]],[[3.36,6.445],[3.32,6.462],[3.33,6.5],[3.34,6.552]],[[3.38,6.58],[3.37,6.64],[3.36,6.7]],[[3.265,6.552],[3.29,6.59],[3.3,6.62]],[[3.34,6.552],[3.33,6.59],[3.315,6.625]],[[3.32,6.462],[3.24,6.465],[3.17,6.47],[3.05,6.46],[2.9,6.45]],[[3.51,6.625],[3.7,6.6],[3.98,6.6]]];
+const towns=[["Ikeja",3.345,6.61],["Ikorodu",3.53,6.645],["Epe",3.99,6.615],["Yaba",3.37,6.51],["Ikotun",3.25,6.575],["Festac",3.28,6.478],["Victoria Island",3.43,6.42],["Lekki",3.49,6.437],["Ajah",3.59,6.452],["Ibeju-Lekki",3.84,6.46],["Ojo",3.14,6.452],["Lagos Lagoon",3.58,6.53,1],["Atlantic Ocean",3.25,6.385,1],["Lekki Lagoon",3.93,6.537,1]];
+const inside=(x,y,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=pj(poly[i]),[xj,yj]=pj(poly[j]);if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const lights=[];const core=pj([3.37,6.52]);
+for(let k=0;k<2600&&lights.length<520;k++){const x=rnd()*W0,y=rnd()*H0;if(!(inside(x,y,mainland)||inside(x,y,pen)))continue;const d=Math.hypot(x-core[0],(y-core[1])*1.3);if(rnd()>Math.max(.08,1-d/520))continue;lights.push([x,y,.6+rnd()*1.6,(rnd()*3.6).toFixed(2)])}
+
+/* ---------- pages ---------- */
+const range=(id,label,min,max,step,val)=>`<div><label for="${id}"><span>${label}</span><output id="${id}-o"></output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+const ansBox=p=>`<div class="ans"><p class="lead" id="${p}-lead"></p><div class="num" id="${p}-num"></div><div class="what" id="${p}-what"></div></div><div class="bp"><div class="lab">The bigger picture</div><div class="row" id="${p}-bp"></div></div>`;
+const T=[
+{id:"flooding",name:"Flooding",c:"#3fa9f5",
+ h:"Your drain can keep your neighbours dry.",
+ fact:["$4 billion","lost to floods every year, more than the state's whole budget."],
+ easy:["1 blocked drain","every home above it floods","1 home ≈ 4 people"],
+ simT:"One street, eight homes. Tap a house to block or clear its drain.",
+ ui:`<div class="btns" style="margin-top:14px"><button class="sbtn" id="fl-rain">Stop the rain</button><button class="sbtn ghost" id="fl-canal">Block the canal</button><button class="sbtn ghost" id="fl-reset">Today's street</button><button class="sbtn ghost" id="fl-fix">Show the fixed street ✓</button></div><p class="say" id="fl-say"></p><div class="fig" id="fl-fig"><svg id="fl-svg"></svg></div><p class="hint">The canal is on the right. Water can only leave through the drains below you.</p>`,
+ proj:[["The state","Pays for itself","Drain Bounty reporters are paid from fines. The Land Use Charge discount is repaid through smaller emergency bills."],["Lagosians' pockets","₦1.2 trillion a year","less flood damage if damage falls by just 20%, the low end of what the research suggests."],["Also","1.4 million people","at direct risk become safer, with fewer mosquitoes and less cholera."]],
+ maths:["Lagos homes have about 4 people each (NBS/UNICEF survey).","World Bank: floods cost about $4bn a year, roughly ₦6 trillion at ₦1,500/$. 20% of that is ₦1.2 trillion.","Governor Sanwo-Olu has said about 7 in 10 drain blockages are caused by plastic."],
+ spots:[["Lekki and Ajah",3.53,6.45,"Built on filled-in swamp. Roads turn into rivers after heavy rain."],["Victoria Island",3.425,6.428,"Low land beside the sea. A high tide blocks the drains."],["Mile 12 and Agboyi-Ketu",3.4,6.605,"Near the Ogun River. Floods when the river runs high."],["Ikorodu",3.5,6.615,"Many new estates are built without drains."],["Ajegunle",3.335,6.452,"Crowded, low-lying and with few working drains."]]},
+{id:"rubbish",name:"Rubbish",c:"#b5e550",
+ h:"40 bottles can buy a train ride and keep a drain clear.",
+ fact:["7 in 10","drain blockages in Lagos are caused by plastic."],
+ easy:["40 bottles","1 kg","₦250 on your Cowry card"],
+ simT:"Bottles for fares: station machines pay you to recycle.",
+ ui:`<div class="simgrid"><div class="ctrl">${range('rb-p','Lagosians who join',0,6,1,3)}${range('rb-b','Bottles each, every week',5,50,5,10)}</div><div>${ansBox('rb')}</div></div>`,
+ proj:[["The state","₦3.3 billion a year","spent on BRT and trains if 1 million Lagosians each return 10 bottles a week, because the credit can only be spent on state transport."],["Your pocket","₦3,250 a year","for 10 bottles a week. That's about 4 full Marina–Mile 2 train trips."],["Also","520 million bottles","kept out of the drains every year, plus new recycling jobs."]],
+ maths:["A 50cl bottle weighs about 12–28 g. We use 25 g, so 40 bottles ≈ 1 kg.","Collectors sell PET for about ₦250/kg, and recyclers pay ₦500–600/kg. Paying you ₦250 leaves ₦250–350 a kg to run the machines. This is our proposal, not today's price.","Blue Line: ₦750 for Marina to Mile 2."],
+ spots:[["Olusosun dumpsite, Ojota",3.38,6.59,"Takes about 10,000 tonnes of rubbish a day."],["Solous dumpsite, Igando",3.245,6.548,"A second big dumpsite near Ikotun."],["Epe",3.97,6.61,"A waste-to-energy plant is planned here."]]},
+{id:"traffic",name:"Traffic",c:"#ff5a4f",
+ h:"If a few people leave earlier, everyone gets home sooner.",
+ fact:["14 million hours","of Lagosians' time lost in traffic every day."],
+ easy:["10% fewer cars at 8am","about 19% less jam"],
+ simT:"Spread out the rush hour. Move some 8am drivers to 7am.",
+ ui:`<div class="simgrid"><div class="ctrl">${range('tr-p','Drivers who start an hour earlier',0,30,1,10)}<div class="lanes"><div class="lab"><span>7am road</span><span id="tr-n7"></span></div><div class="road" id="tr-7"></div><div class="lab"><span>8am road</span><span id="tr-n8"></span></div><div class="road" id="tr-8"></div></div></div><div>${ansBox('tr')}</div></div>`,
+ proj:[["The state","₦0 to start","It takes a circular, not a flyover. Lagos already ran remote-work days for civil servants in 2024–25."],["Your pocket","About 25 minutes","back every day if 1 in 10 rush-hour drivers shifts."],["Also","Up to ₦730 billion","a year of lost time and fuel recovered across the city, plus cleaner air."]],
+ maths:["Jams grow faster than the number of cars. We use delay ∝ traffic², which matches Stockholm: 22% less traffic gave 30–50% less congestion.","Danne Institute: about 2.21 hours a day in traffic per person, ₦3.83 trillion a year lost.","These are upper estimates, because not all traffic is at rush hour."],
+ spots:[["Third Mainland Bridge",3.4,6.52,"The main link between the mainland and the Island. Jammed both ways at rush hour."],["Lekki–Epe Expressway",3.55,6.458,"One long road for a fast-growing peninsula."],["Ikorodu Road",3.385,6.585,"Mile 12 to Ojota, a daily crawl."],["Apapa and Mile 2",3.33,6.47,"Port trucks queue on city roads."],["Ikotun–Egbeda",3.28,6.575,"Packed local roads and no real bus lane."]]},
+{id:"power",name:"Electricity",c:"#ffc83d",
+ h:"Your spare solar can switch off your neighbour's generator.",
+ fact:["Under 1 in 10","of the power Lagos needs actually arrives."],
+ easy:["5 kW of panels","about 12 kWh spare a day","about 11 shops off generators"],
+ simT:"Sell your spare sunshine to the grid.",
+ ui:`<div class="btns" style="margin-top:14px" id="pw-t"><button class="sbtn ghost" data-t="am">8am</button><button class="sbtn" data-t="noon">12 noon</button><button class="sbtn ghost" data-t="pm">8pm</button></div><div class="scene"><svg id="pw-scene" viewBox="0 0 800 360" role="img" aria-label="Solar home sending spare power to shops"></svg></div><p class="cap" id="pw-cap"></p><div class="steps" id="pw-steps"></div><div class="simgrid"><div class="ctrl">${range('pw-h','Homes selling spare solar',0,5,1,0)}<div><div class="lab" style="font-size:14px;font-weight:600;color:var(--soft)">Shops that can switch off their generator</div><div class="icons" id="pw-ic"></div></div></div><div>${ansBox('pw')}</div></div>`,
+ proj:[["The state","More power, no new plant","plus licence fees from every new power seller under LASERC."],["Businesses' pockets","₦530 billion a year","kept by Lagos small businesses if just 1 in 10 litres of generator fuel is replaced."],["Also","Quieter streets","less smoke, and shops open longer."]],
+ maths:["Lagos panels make about 4.5–5.4 kWh per kW a day. We use 4.9, so 5 kW makes about 24 kWh, and we assume half is spare.","A small petrol generator burns roughly 1 litre per kWh. Petrol is about ₦1,300 a litre (Nov 2026).","Lagos small businesses spend about ₦5.3 trillion a year on generator fuel. 10% of that is ₦530bn.","National net-billing rules only cover 50 kW and above, so LASERC would need to open this to homes."],
+ spots:[["Balogun Market",3.392,6.456,"A huge market that could run on its own mini-grid."],["Computer Village, Ikeja",3.352,6.598,"Thousands of shops on generators every day."],["Lekki estates",3.5,6.442,"Lots of rooftop solar, a good place to pilot selling spare power."]]},
+{id:"water",name:"Water",c:"#39d0c8",
+ h:"Your roof is a free water tap and a flood stopper.",
+ fact:["About 1 in 75","litres Lagos needs comes from public taps."],
+ easy:["1 mm of rain on 1 m² of roof","1 litre of water"],
+ simT:"Catch the rain. A 2,000-litre tank on every roof.",
+ ui:`<div class="btns" style="margin-top:14px" id="wt-t"><button class="sbtn ghost" data-t="0">No tank</button><button class="sbtn" data-t="1">With a tank</button></div><div class="scene"><svg id="wt-scene" viewBox="0 0 800 360" role="img" aria-label="Roof rain going into a tank or the street"></svg></div><p class="cap" id="wt-cap"></p><div class="simgrid"><div class="ctrl">${range('wt-r','Roof size (m²)',40,300,10,100)}${range('wt-h','Homes that join',0,5,1,3)}</div><div>${ansBox('wt')}</div></div>`,
+ proj:[["The state","11× more water to sell","if the plants Lagos already owns ran at just 40% of their capacity."],["Your pocket","5,700 jerrycans a year","of free rain off one 100 m² roof, for washing and flushing."],["Also","Less street flooding","because every full tank is water that didn't rush into the drains."]],
+ maths:["1 mm of rain on 1 m² = 1 litre. We assume 80% reaches the tank.","Lagos averages about 1,783 mm of rain a year. A heavy storm here means 50 mm.","Public output: about 7.21 million gallons a day vs 540 needed, from 210 installed."],
+ spots:[["Iju Waterworks",3.33,6.665,"A big plant producing far below what it can."],["Lagos Island",3.395,6.458,"Centre of the 2024 cholera outbreak, linked to unsafe water."],["Lekki–Epe corridor",3.93,6.585,"A new plant is planned for the fast-growing east."]]},
+{id:"coast",name:"Beach erosion",c:"#ff9f43",
+ h:"Every year the sea eats about 200 football pitches of Lagos.",
+ fact:["8 metres","of beach lost each year on average, and up to 25 m on the Lekki coast."],
+ easy:["180 km of coast × 8 m a year","about 200 football pitches"],
+ simT:"How much land is gone if nothing changes?",
+ ui:`<div class="simgrid"><div class="ctrl">${range('cs-y','Years from now',1,30,1,10)}<div><div class="lab" style="font-size:14px;font-weight:600;color:var(--soft)">Each square = 25 football pitches</div><div class="icons" id="cs-ic"></div></div></div><div>${ansBox('cs')}</div></div>`,
+ proj:[["The state","₦250 billion a year","of the ₦2.5 trillion yearly erosion loss saved if we slow it by just 1 in 10."],["Coastal families","Paid to plant","for every mangrove and beach plant that survives."],["Also","Smaller waves","100 m of mangroves cuts wave height by 13–66%."]],
+ maths:["180 km × 8.2 m ≈ 1.48 km² a year. A football pitch is about 7,140 m², so about 207 pitches.","World Bank: erosion costs about $1.7bn a year, roughly ₦2.5 trillion.","Mangrove belts over 500 m wide cut waves by 70% or more (Deltares)."],
+ spots:[["Bar Beach and Eko Atlantic",3.41,6.412,"The sea wall protects Victoria Island but pushes the problem east."],["Okun-Ajah to Ibeju",3.7,6.441,"Losing up to 25 metres of beach a year."],["Lekki Deep Sea Port",3.98,6.449,"Big structures change how sand moves along the coast."]]},
+{id:"homes",name:"Housing",c:"#ff7ab6",
+ h:"Rent upfront is the wall. Monthly rent opens the door.",
+ fact:["3.4 million","homes short in Lagos."],
+ easy:["Rent upfront","÷ ₦70,000 minimum wage","months of saving"],
+ simT:"How long would it take to save for rent?",
+ ui:`<div class="simgrid"><div class="ctrl"><div><label><span>Area</span></label><div class="btns" id="hm-area"><button class="sbtn" data-v="1080000">Ikorodu</button><button class="sbtn ghost" data-v="480000">Badagry</button></div></div><div><label><span>Rent the landlord wants upfront</span></label><div class="btns" id="hm-yrs"><button class="sbtn ghost" data-v="1">1 year</button><button class="sbtn" data-v="2">2 years</button></div></div><div><div class="lab" style="font-size:14px;font-weight:600;color:var(--soft)">Each square = one month of minimum wage</div><div class="icons" id="hm-ic"></div></div></div><div>${ansBox('hm')}</div></div>`,
+ proj:[["The state","₦20 billion a year","from a 1% charge on 10,000 empty ₦200m flats, ring-fenced for affordable rent. It shrinks as flats fill up, which is the point."],["Your pocket","₦90,000 a month","instead of ₦2.16 million upfront for an Ikorodu two-bedroom."],["Also","About 27,000 people housed","if two-thirds of those empty flats get rented out, as happened in Vancouver."]],
+ maths:["Average two-bedroom rent: Ikorodu about ₦1.08m and Badagry about ₦480k a year (GTI, 2026).","Lagos law has capped advance rent at one year since 2011.","Nobody knows how many flats stand empty. 10,000 and ₦200m are illustrations, and the first step is asking owners to declare."],
+ spots:[["Makoko",3.388,6.493,"A waterfront community where thousands of homes were destroyed in 2025–26."],["Ikorodu",3.5,6.615,"Two-bedroom rent averages about ₦1.08m a year."],["Ikoyi and Victoria Island",3.435,6.447,"Owners would declare which high-end flats are empty, because today nobody knows."]]},
+{id:"transit",name:"Trains & buses",c:"#a98bff",
+ h:"More trains, shorter waits, fewer cars.",
+ fact:["About 4","Blue Line trains an hour today."],
+ easy:["Average wait","= half the gap between trains"],
+ simT:"Run more trains on the track we already have.",
+ ui:`<div class="simgrid"><div class="ctrl">${range('ts-f','Trains per hour',4,12,1,8)}<div class="fig" style="height:170px;margin-top:0"><svg id="ts-svg"></svg></div></div><div>${ansBox('ts')}</div></div>`,
+ proj:[["The state","+₦1.1 billion a year","in Blue Line fares if more trains bring 50% more riders (assuming an average fare of ₦500)."],["Your pocket","Less time waiting","on every trip, and 120 bottles pays for a full ride."],["Also","5–7 danfos","off the road for every full bus or train-load that replaces them."]],
+ maths:["If you arrive at a random time, your average wait is half the gap between trains.","The Blue Line carries about 15,000 passengers a day: 15,000 × ₦500 × 300 days ≈ ₦2.25bn a year, and +50% ≈ ₦1.1bn.","A bus carries 70–80 people, a danfo 10–15."],
+ spots:[["Marina",3.39,6.452,"Where the Blue and Green Lines start."],["Mile 2",3.32,6.462,"Blue Line terminus, being extended to Okokomaiko."],["Ajah",3.57,6.462,"Will be on the Green Line, where demand is highest."]]},
+{id:"data",name:"Data",c:"#5ee0ff",
+ h:"Lagos can't fix what it can't see. Data is the missing tool.",
+ fact:["13 or 27 million?","Even Lagos's population is a guess. Budgets, schools and clinics are planned blind."],
+ easy:["Data in","a better decision","time and money saved"],
+ simT:"One junction, with and without live data.",
+ ui:`<div class="btns" style="margin-top:14px" id="dt-t"><button class="sbtn ghost" data-t="0">Without data</button><button class="sbtn" data-t="1">With live data</button></div><div class="scene"><svg id="dt-scene" viewBox="0 0 800 360" role="img" aria-label="A junction with and without live traffic data"></svg></div><p class="cap" id="dt-cap"></p><h3 style="margin-top:26px">Pick a day. See what data would tell the government.</h3><div class="scn" id="dt-scn" style="margin-top:14px"></div><div class="flow" id="dt-flow"></div><p class="hint">These days are illustrative examples of how the data would be used, not measured Lagos results.</p>`,
+ proj:[["The state","₦0 to start","Waze for Cities shares live traffic data with governments for free."],["Your pocket","13–25% faster trips","through junctions where smart traffic lights were used in US cities."],["Also","Right-sized plans","A real head count means schools, clinics and buses planned for the people who are actually there."]],
+ maths:["Smart (adaptive) traffic lights cut delay by 19–44% and travel time by 13–25% in five US metro areas (US DOT).","Lagos Airport's international side handles over 4 million passengers a year and grew about 12% in 2025. Even national passenger totals disagree (15.6m vs 18.8m).","Population estimates for Lagos range from about 13 to 27 million (World Bank)."],
+ spots:[["Murtala Muhammed Airport",3.32,6.58,"Flight peaks pour cars onto Airport Road and Ikeja. Data can predict them."],["Berger, Lagos–Ibadan exit",3.37,6.635,"Before Christmas and Eid, crowds leave at once. Data tells LASTMA when."],["Oshodi interchange",3.345,6.555,"Cowry card taps show where riders really go."]]}
+];
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lvl]');if(!b)return;const l=b.dataset.lvl;document.querySelectorAll('[data-lvl]').forEach(x=>x.classList.toggle('on',x.dataset.lvl===l));document.querySelectorAll('details.expert').forEach(d=>{d.open=l==='all'?true:l==='simple'?false:d.dataset.open==='1'});
+ document.querySelectorAll('details.maths').forEach(d=>d.open=l==='all');document.body.classList.toggle('lvl-simple',l==='simple');
+ const msg={simple:'Simple: just the story, the calculator and one big answer. Expert tables are hidden.',rec:'Recommended: the story for everyone, plus expert detail where officials need it.',all:'All details: every expert table and every assumption, opened on every page.'}[l];
+ document.getElementById('lvlnote').textContent=msg;const t=document.createElement('div');t.className='toast';t.textContent=msg.split(':')[0]+' view is on';document.body.appendChild(t);setTimeout(()=>t.remove(),1800);
+ if(l!=='simple'){const ex=document.querySelector('.page.on details.expert');if(ex)ex.scrollIntoView({behavior:'smooth',block:'start'})}});
+
+/* ---------- scenes ---------- */
+const rain=(n,seedv)=>{let sd=seedv,o='';const r=()=>(sd=sd*16807%2147483647)/2147483647;for(let k=0;k<n;k++){const x=r()*800;o+=`<line class="drop" x1="${x.toFixed(0)}" y1="-20" x2="${(x-6).toFixed(0)}" y2="0" stroke="#8fd0ff" stroke-width="2" style="animation-delay:-${(r()*.9).toFixed(2)}s"/>`}return o};
+let pwT='noon';
+const pwScene=()=>{const s=pwT,sky={am:['#ffd9a8','#8ec5ff'],noon:['#bfe6ff','#5fb0ff'],pm:['#0b1f33','#1c2f52']}[s];
+ const fed=s==='noon',bat={am:.45,noon:1,pm:.6}[s];
+ let o=`<defs><linearGradient id="skyP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[0]}"/></linearGradient></defs><rect width="800" height="360" fill="url(#skyP)"/>`;
+ if(s!=='pm'){const sy=s==='am'?110:62;o+=`<g class="sunspin"><circle cx="95" cy="${sy}" r="34" fill="${s==='am'?'#ffb347':'#ffd84d'}"/>${[...Array(12)].map((_,k)=>{const a=k*Math.PI/6;return `<line x1="${95+44*Math.cos(a)}" y1="${sy+44*Math.sin(a)}" x2="${95+56*Math.cos(a)}" y2="${sy+56*Math.sin(a)}" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/>`}).join('')}</g><path class="flowA" d="M115 ${sy+25} L150 182" stroke="#fff3a0" stroke-width="5" fill="none"/>`}
+ else o+=`<circle cx="110" cy="70" r="24" fill="#f1f1e6"/><circle cx="122" cy="62" r="22" fill="#1c2f52"/>`;
+ o+=`<rect x="0" y="320" width="800" height="40" fill="#3a3f47"/>`;
+ o+=`<polygon points="50,210 140,150 230,210" fill="#c0503a"/><polygon points="92,184 140,154 186,184 176,190 140,168 104,190" fill="#16314f" stroke="#7fb3e6" stroke-width="1.5"/><rect x="62" y="210" width="156" height="110" fill="#f3f0e6"/><rect x="120" y="262" width="34" height="58" fill="#6b4a2f"/><rect x="80" y="232" width="28" height="24" fill="${s==='pm'?'#ffd36b':'#bcd7ee'}"/><rect x="172" y="232" width="28" height="24" fill="${s==='pm'?'#ffd36b':'#bcd7ee'}"/>`;
+ o+=`<rect x="238" y="240" width="40" height="80" rx="6" fill="#e9eef3" stroke="#555" stroke-width="2"/><rect x="250" y="234" width="16" height="8" fill="#555"/><rect x="242" y="${244+72*(1-bat)}" width="32" height="${72*bat}" rx="3" fill="#4cd07d"/>`;
+ if(s!=='pm')o+=`<path class="flowA" d="M180 196 L246 246" stroke="#fff3a0" stroke-width="4" fill="none"/>`;else o+=`<path class="flowA" d="M246 280 L218 280" stroke="#4cd07d" stroke-width="4" fill="none"/>`;
+ o+=`<line x1="300" y1="150" x2="300" y2="320" stroke="#5b4636" stroke-width="6"/><line x1="290" y1="152" x2="790" y2="152" stroke="#2a2f36" stroke-width="3"/><path d="M276 250 L300 156" stroke="#2a2f36" stroke-width="3" fill="none"/>`;
+ if(fed)o+=`<path class="flowA" d="M276 250 L300 156 L790 156" stroke="#ffd84d" stroke-width="5" fill="none"/>`;
+ for(let k=0;k<5;k++){const x=340+k*90;o+=`<line x1="${x+35}" y1="152" x2="${x+35}" y2="214" stroke="#2a2f36" stroke-width="2"/>${fed?`<path class="flowA" d="M${x+35} 156 L${x+35} 214" stroke="#ffd84d" stroke-width="4" fill="none"/>`:''}<rect x="${x}" y="214" width="70" height="106" fill="#e8e2d2"/><rect x="${x-4}" y="206" width="78" height="12" fill="${['#e0342b','#3fa9f5','#b5e550','#ff7ab6','#a98bff'][k]}"/><rect x="${x+10}" y="232" width="50" height="40" fill="${fed||s==='pm'&&false?'#ffd36b':'#6d7480'}"/>`;
+  if(!fed)o+=`<rect x="${x+50}" y="296" width="26" height="22" rx="3" fill="#59606b"/><circle class="smoke" cx="${x+66}" cy="290" r="6" fill="#9aa1ab" style="animation-delay:-${k*.4}s"/><circle class="smoke" cx="${x+60}" cy="288" r="5" fill="#9aa1ab" style="animation-delay:-${k*.4+1.1}s"/>`}
+ $('pw-scene').innerHTML=o;
+ $('pw-cap').textContent={am:"8am: the panels charge the battery. The shops next door are still running their generators.",noon:"12 noon: the battery is full. Spare power flows into the grid and lights up 5 shops. Their generators go quiet.",pm:"8pm: the battery powers your home through the night. Tomorrow's sun refills it."}[s];
+ const st=["Sun charges the panels","Battery fills","Spare power goes to the grid","Shops switch off generators"],on={am:[0,1],noon:[0,1,2,3],pm:[]}[s];
+ $('pw-steps').innerHTML=st.map((x,k)=>`<span class="${on.includes(k)?'on':''}">${k+1}. ${x}</span>`).join('')};
+let wtT=1;
+const wtScene=()=>{const t=wtT;let o=`<rect width="800" height="360" fill="#5c7894"/>${rain(70,5)}`;
+ o+=`<polygon points="110,170 230,100 350,170" fill="#c0503a"/><rect x="125" y="170" width="210" height="150" fill="#f3f0e6"/><rect x="210" y="250" width="40" height="70" fill="#6b4a2f"/><rect x="150" y="200" width="36" height="30" fill="#bcd7ee"/><rect x="274" y="200" width="36" height="30" fill="#bcd7ee"/>`;
+ o+=`<rect x="340" y="166" width="30" height="8" fill="#8a96a3"/><rect x="362" y="166" width="10" height="${t?60:150}" fill="#8a96a3"/>`;
+ if(t){o+=`<rect x="390" y="196" width="110" height="124" rx="12" fill="#2f8fe0" fill-opacity=".25" stroke="#e9eef3" stroke-width="3"/><rect x="394" y="222" width="102" height="94" rx="8" fill="#2f8fe0"/><path class="flowA" d="M367 228 L367 210 L400 210" stroke="#fff" stroke-width="4" fill="none"/><rect x="500" y="300" width="16" height="6" fill="#8a96a3"/>`}
+ else o+=`<path class="flowA" d="M367 300 L367 320 L780 332" stroke="#fff" stroke-width="5" fill="none"/>`;
+ o+=`<rect x="0" y="320" width="800" height="40" fill="#3a3f47"/><rect x="0" y="${t?350:312}" width="800" height="${t?10:48}" fill="#3fa9f5" opacity=".75"/>`;
+ $('wt-scene').innerHTML=o;
+ $('wt-cap').textContent=t?"With a 2,000-litre tank, half of a heavy storm's water stays on your property for washing and flushing. Much less runs into the street.":"No tank: every drop from your roof runs into the street. A 100 m² roof sends about 4,000 litres into the drains in one heavy storm."};
+let dtT=1;
+const dtScene=()=>{const t=dtT;let o=`<rect width="800" height="360" fill="#1d2a36"/><rect x="0" y="170" width="800" height="70" fill="#3a3f47"/><rect x="370" y="0" width="70" height="360" fill="#3a3f47"/>`;
+ for(let x=0;x<800;x+=40)if(x<360||x>450)o+=`<rect x="${x}" y="203" width="22" height="4" fill="#d7d2b8" opacity=".6"/>`;
+ o+=`<rect x="446" y="120" width="8" height="52" fill="#555"/><rect x="438" y="84" width="24" height="44" rx="5" fill="#111"/><circle cx="450" cy="96" r="7" fill="${t?'#333':'#ff3b30'}"/><circle cx="450" cy="116" r="7" fill="${t?'#34d058':'#333'}"/>`;
+ const car=(x,y,c,cls,dl)=>`<g ${cls?`class="${cls}" style="animation-delay:-${dl}s"`:''}><rect x="${x}" y="${y}" width="44" height="22" rx="6" fill="${c}"/><rect x="${x+8}" y="${y+4}" width="14" height="14" rx="2" fill="#1d2a36" opacity=".5"/></g>`;
+ if(!t){for(let k=0;k<7;k++)o+=car(320-k*50,186,'#ff5a4f');o+=car(388,40,'#ffd36b')+car(388,280,'#ffd36b')}
+ else{for(let k=0;k<6;k++)o+=car(0,186,'#ffd36b','carmove',k*1);o+=car(388,60,'#ffd36b')}
+ if(t){o+=`<rect x="600" y="30" width="150" height="70" rx="12" fill="#0b2a4a" stroke="#5ee0ff" stroke-width="2"/>`;for(let i=0;i<3;i++)for(let j=0;j<5;j++)o+=`<rect x="${620+j*24}" y="${44+i*16}" width="16" height="10" rx="2" fill="#5ee0ff" opacity="${.3+((i+j)%3)*.25}"/>`;
+  [[120,160],[240,160],[560,250]].forEach(([x,y])=>{o+=`<rect x="${x}" y="${y-30}" width="16" height="26" rx="3" fill="#5ee0ff"/><path class="flowA" d="M${x+8} ${y-32} Q ${(x+675)/2} ${y-160} 675 100" stroke="#5ee0ff" stroke-width="3" fill="none"/>`});
+  o+=`<path class="flowA" d="M600 70 Q 520 60 462 96" stroke="#34d058" stroke-width="3" fill="none"/>`}
+ $('dt-scene').innerHTML=o;
+ $('dt-cap').textContent=t?"With live data, phones and sensors show where cars are waiting, and the light gives the busy road more green. In US cities, smart lights cut delay by 19–44%.":"Without data, a fixed timer gives the busy road the same green as the empty one, so the queue keeps growing."};
+document.addEventListener('click',e=>{const b=e.target.closest('#pw-t [data-t],#wt-t [data-t],#dt-t [data-t]');if(!b)return;b.parentElement.querySelectorAll('.sbtn').forEach(x=>x.classList.add('ghost'));b.classList.remove('ghost');
+ const g=b.parentElement.id;if(g==='pw-t'){pwT=b.dataset.t;pwScene()}if(g==='wt-t'){wtT=+b.dataset.t;wtScene()}if(g==='dt-t'){dtT=+b.dataset.t;dtScene()}});
+setTimeout(()=>{pwScene();wtScene();dtScene()},0);
+/* data scenarios */
+const SC=[["Monday rush","Live travel times from phones (free via Waze for Cities) show the Third Mainland Bridge slowing at 6:40am.","Traffic lights on the approaches switch to longer greens. LASTMA moves officers before the jam forms.","Fewer stuck cars. Smart lights cut delay by 19–44% in US cities."],["Airport evening","Flight schedules show 6 big arrivals landing between 6 and 8pm.","Extra BRT runs and traffic officers on Airport Road at 6pm, not 8pm.","Travellers and Ikeja residents get home sooner."],["Christmas exodus","Last year's data shows the Lagos–Ibadan exit peaks on 22–23 December.","More BRT and ferry runs, truck bans on those days, and early public alerts.","Families leave without spending 6 hours at Berger."],["Heavy rainstorm","Rain gauges and tide tables show 50 mm of rain arriving at high tide.","Flood alerts sent by SMS to low wards, and drain teams sent to the worst canals first.","Fewer flooded homes and cars."],["Public holiday","Cowry card taps show which BRT and train routes stay busy on holidays.","Run the right number of buses: no empty buses, no stranded riders.","Lower running costs and shorter waits."]];
+
+
+const EX={
+flooding:{open:1,why:"Officials will judge this plan on sequencing and cost, so the detail matters here.",
+ figs:[["Annual flood damage","~$4bn (≈₦6trn)","World Bank 2023, modelled estimate"],["People directly at risk","1.4 million","Lagos Climate Adaptation Plan 2024"],["Drainage spend, 2025 to Q1 2026","₦106.6bn","Guardian; flooding persists"],["Primary channels maintained, 2023–25","309 km","Ministry of Environment"],["Secondary collectors maintained","579 km","Ministry of Environment"],["New channels awarded","218 (~1,500 km)","Ministry of Environment"],["Setback contraventions removed","1,141 in a year","Ministry of Environment"],["Waste collection rate","20–30% vs 'most'","World Bank vs LAWMA, conflicting"]],
+ plan:["<b>Phase 1 (0–2 years):</b> one digital drainage master plan with a catchment map showing each street's outfall. Secure drainage easements in law, fit trash screens at primary inlets, and pilot Drain Credit and Drain Bounty in 3 catchments.","<b>Phase 2 (2–5 years):</b> widen and line the bottleneck primary channels, fit flap gates and pumps at tidal outfalls, and build retention ponds and the Lekki Blue-Green Network.","<b>Phase 3:</b> plot drainage becomes a duty at building approval, sale and C of O renewal, with a one-off fine scaled to the Land Use Charge band. There is no monthly fine.","<b>Cost:</b> ₦150–300bn a year for 5 years, against about ₦85bn a year now. <b>Funding:</b> World Bank or AfDB resilience loans, green bonds and a ring-fenced share of the Land Use Charge. <b>Lead:</b> Ministry of Environment and Water Resources, Drainage Services and LAWMA.","<b>Expected impact:</b> 20–35% less flood damage, or $0.8–1.4bn a year. This follows the state's own planning assumption and is not a forecast."],
+ risks:["Clearing setbacks displaces people, so a compensation protocol is needed before any clearance.","The Land Use Charge discount costs revenue, and we can't size it until compliant plots are counted.","Bounty fraud needs to be prevented with timestamped video and independent review, as New York does.","The legal power already exists: the Environmental Management and Protection Law 2017 covers premises without drainage and fines obstruction ₦250,000."]},
+rubbish:{open:0,why:"The bottle idea is easy to grasp. The unit economics matter to recyclers and LAWMA.",
+ figs:[["Waste generated","13,000–17,000 t/day","LAWMA 2025–26"],["Average evacuated, May 2026","13,200 t/day","LAWMA and PSP operators"],["Organic share","52–58%","LAWMA"],["Olusosun intake","~10,000 t/day","LAWMA"],["Waste burning's share of PM2.5","32%","World Bank"],["Compactor trucks needed","~2,000","LAWMA"],["PET in Nigeria: collected / recycled","40–50% / 20–25%","TechnoServe 2026"],["PET price: collector / recycler","₦250 / ₦500–600 per kg","Nairametrics"]],
+ plan:["<b>Station machine economics, per kg:</b> pay the rider ₦250 in Cowry credit and sell to the recycler for ₦500–600, leaving ₦250–350 a kg for the machine, collection and operations. Machine cost isn't known, so pilot 10 BRT and rail stations and publish the results.","<b>Pay-as-you-throw:</b> PSP charges mixed waste by bag or bin size and collects sorted recyclables for free (Seoul: −40% waste, recycling doubled).","Pay PSP operators by GPS-verified collection, and compost organic waste at big markets.","<b>Infrastructure:</b> two 2,500 t/day transfer stations, the Ikorodu recovery facility, and Epe waste-to-energy (about $500–650m per 4,000 t/day)."],
+ risks:["Charging for rubbish can push people to dump illegally, so pair it with the drain bounty and enforcement.","One study finds Seoul's effect faded over time, so plan to refresh incentives.","Informal pickers lose income if machines take their bottles, so contract them as collectors."]},
+traffic:{open:1,why:"Road decisions involve billions of naira. Planners need corridor-level detail and the evidence on flyovers.",
+ figs:[["Yearly cost of congestion","₦3.83trn","Danne Institute 2021 (officials have cited ₦1trn–₦4trn)"],["Hours lost per day","14.12 million","Danne Institute"],["Daily time in traffic per person","2.21–4 hrs","Danne vs LASG/World Bank, conflicting"],["Share of trips by road","98%","World Bank"],["Lagos BRT-Lite (2008)","−40% time, −30% fare","World Bank / LAMATA"],["Ikorodu–TBS BRT","120 → 86 min","LAMATA"],["Bogotá TransMilenio","−32% travel time","Echeverry et al. 2005"],["Stockholm congestion charge","−22% cordon traffic","Eliasson et al. 2009"]],
+ table:{head:["Corridor","Recommended treatment"],rows:[["Lekki–Epe Expressway","Full BRT with separated lanes, plus truck call-up"],["Agege Motor Road","Full BRT, with flyovers only at Red Line crossings"],["Ikotun–Egbeda","Full BRT (no bus lane today)"],["Lagos–Badagry","BRT feeding Blue Line Phase 2"],["Third Mainland Bridge","Bus priority and staggered work hours"],["Ikorodu Road","More BRT buses on the existing lane"],["Apapa and Mile 2","Ètò call-up on all terminals, plus off-street truck parks"],["Berger and Ojota","A holiday operations plan using data"]]},
+ plan:["<b>Flyovers:</b> new road space fills up again. Duranton and Turner (2011) found traffic rises roughly one-for-one with new lanes. So build flyovers only where crossing flows conflict, such as rail level crossings, freight junctions and BRT over junctions.","<b>Sequencing:</b> transit first, then a Lagos Island/VI congestion charge. In Stockholm, traffic fell only once the charge started, even though extra buses had been running for months.","<b>The staggered-hours model in the calculator:</b> delay ∝ traffic², fitted to Stockholm (22% less traffic gave 30–50% less congestion). The standard engineering formula (BPR) predicts bigger gains, so we chose the more cautious one."],
+ risks:["Danfo operators and unions may resist BRT lanes.","Congestion charges hit poorer drivers unless the money funds buses.","Enforcement can turn into extortion, so use cameras rather than roadside stops."]},
+power:{open:1,why:"Selling solar to the grid is a regulatory design question, so LASERC needs the exact rules and limits.",
+ figs:[["Grid supply vs estimated demand","~930 vs ~12,000 MW","LASERC 2026"],["Eko DisCo area","513 vs 4,597 MW","Eko DisCo"],["Homes with >8 hrs power a day","14%","World Bank"],["Small businesses' generator fuel","₦5.3trn/yr, 6.6bn litres","Nairametrics 2024"],["State target","3,000+ MW by Mar 2027","Lagos State"],["NERC Net Billing Regs 2026","50 kW–1.5 MW only","NERC; excludes homes"],["Export payment model","Net billing (export tariff)","Not retail-rate net metering"],["Off-peak export factor","0.55 × avoided cost","Bloomfield LP guide"]],
+ plan:["<b>A LASERC small-prosumer tier for 3–50 kW:</b> homes and shops export through bidirectional smart meters that keep prepaid billing.","Screen feeders for hosting capacity, and start with estates and markets on strong feeders.","Credit exports against bills before considering cash payouts, and certify inverters with anti-islanding protection for line-worker safety.","Run in parallel: embedded gas and solar plants, mini-grids for markets, and a metering drive.","<b>Calculator assumptions:</b> 5 kW × 4.9 kWh/kW/day ≈ 24 kWh, with about half spare. A generator burns about 1 L/kWh, and petrol costs ₦1,300/L."],
+ risks:["The grid collapsed three times in January 2026, so it may not absorb exports reliably.","Millions of customers are still on estimated billing, so meters must come first.","An export tariff set too low (0.55× off-peak) gives people little reason to join."]},
+water:{open:0,why:"Rain tanks are simple to explain. The bigger fix, running the plants Lagos already has, needs operational detail.",
+ figs:[["Installed capacity","210 MGD","Lagos Water Corporation"],["Actual output, 2025","7.21 MGD (~3%)","Lagos Water Corporation"],["Demand","540 MGD","Lagos Water Corporation"],["Registered connections","34,424","LWC (serves ~1%)"],["Access to public water","35%","World Bank; conflicts with LWC"],["Sewer connection","5%","World Bank"],["Household vendor spend","~₦45,000/month","EnviroNews"],["Planned plants","Adiyan II +70, Igbonla 100 MGD","Lagos State"]],
+ plan:["Get existing plants running first: reliable power (embedded generation), chemical supply and pipe repairs.","Performance contracts that pay private operators per cubic metre delivered and billed.","District metering to find non-revenue water, meaning water lost to leaks and theft.","Land Use Charge credit for rain tanks, which counts toward both water supply and flood control."],
+ risks:["Tariff increases are politically hard.","Treatment chemicals are bought in foreign currency, so supply depends on the exchange rate.","Rain water must be treated before drinking."]},
+coast:{open:0,why:"The scale is easy to picture. Engineers will want the sediment facts.",
+ figs:[["Average shoreline retreat","8.2 m/yr","World Bank"],["Worst erosion, Okun-Ajah/Ibeju","up to 25.1 m/yr","Satellite analysis 2015–25"],["Sand building up near Eko Atlantic","up to 32.3 m/yr","Satellite analysis 2015–25"],["Share of coastline eroding","86%","World Bank"],["Erosion cost","~$1.7bn/yr","World Bank"],["Coastline length","~180 km","Lagos State"],["Groyne protection estimate","₦1.2–2.1trn for 42 km","Lagos State (reports differ)"]],
+ plan:["One sediment budget for the whole coastline, instead of project-by-project walls.","Regular sand top-ups (nourishment), as the Netherlands does.","Development setbacks along the Lekki coast.","Coastal projects pay for erosion they cause further down the coast.","Pay communities per surviving mangrove or beach plant, checked by satellite."],
+ risks:["Hard structures (moles, sea walls, ports) move erosion east along the coast.","Mangroves only work on sheltered shores, not the open surf beach."]},
+homes:{open:1,why:"Housing policy moves big money and affects millions of tenants, so the numbers and legal levers need to be exact.",
+ figs:[["Housing deficit","3.3–3.4 million","World Bank; GTI 2025"],["New homes needed a year","227,576","GTI"],["Formal supply a year","15,000–20,000","GTI"],["New supply priced above ₦200m","55%+ (5% can afford)","GTI"],["Yearly investment gap","~₦6trn","The Numbers (vs ₦2.34trn capital budget)"],["Living in informal housing","50–75%","World Bank"],["2-bed rent: Ikorodu / Badagry","₦1.08m / ₦480k","GTI 2026"],["Vancouver empty-homes tax","−67% vacant, 2017–24","City of Vancouver"]],
+ plan:["<b>Empty-homes charge:</b> owners declare each year. Vacant luxury units pay a percentage of assessed value (Vancouver went from 1% to 3%), and the revenue is ring-fenced for affordable rent. Our ₦20bn figure assumes 10,000 flats × ₦200m × 1%.","<b>Digital tenancy registry</b> linked to the Land Use Charge, so the one-year advance-rent cap can be enforced. It has been law since 2011 (₦100,000 fine), and the 2025 bill proposes ₦1m.","Faster, cheaper titles and permits, and release of state land near rail and BRT stations.","Upgrade informal settlements in place, with a resettlement protocol that meets the 2017 Otodo-Gbame court ruling."],
+ risks:["Property valuations are patchy, so the charge needs a declaration system first.","Landlords may raise rent to make up for monthly payment risk, so pair it with rent-guarantee products.","Even doubling formal supply meets less than 20% of need, so incremental self-building matters most."]},
+transit:{open:0,why:"Riders need the wait-time story. Funders need the project status.",
+ figs:[["Blue Line riders","~15,000/day; 9m total by Sep 2026","LAMATA"],["Card trips per month","~500k Blue, ~100k Red","Cowry data"],["Regulated bus trips per month","5m+","Cowry data"],["Blue Line frequency","~4 trains/hr","Transport analysts"],["Red Line","9 services/day, target 24 by Q4 2026","LAMATA"],["Green Line","~70 km, 17 stations, ~$3bn","FEC approved Apr 2026; AfDB appraising"],["BRT riders since 2008","380m+","LAMATA"],["Fares","BRT ₦430–1,710; Blue Line ₦750","Mar 2026"]],
+ plan:["Run more trains on the existing lines first. It's the cheapest way to add riders, with peak headways of 5 minutes or less.","Integrated fares and feeder buses at every station.","Fund the Green Line's busiest section (Lekki–Ajah) first. Construction is targeted from December 2026.","<b>Revenue assumption:</b> 15,000 riders × ₦500 average fare × 300 days ≈ ₦2.25bn a year, so +50% ≈ ₦1.1bn."],
+ risks:["More trains need more rolling stock and power.","Ridership won't grow without walkable station access and feeder buses."]},
+data:{open:0,why:"The idea is simple. The detail shows exactly which datasets to open and what the evidence really says.",
+ figs:[["Lagos population estimates","9.0m (2006 census) to 26.4m (LBS)","UN puts the urban area at 12.8m (2025)"],["Smart signals: delay","−19% to −44%","US DOT, five metro areas"],["Smart signals: travel time","−13% to −25%","US DOT; Omaha saw no gain"],["Lagos international passengers","4.3m+ a year","FAAN"],["Lagos air traffic growth, 2025","+11.8%","FAAN"],["Nigeria passengers, 2025","15.6m vs 18.8m","Sources conflict"],["Waze for Cities","Free","Waze"]],
+ plan:["<b>Open these datasets:</b> GTFS timetables for BRT, rail and ferries; aggregated Cowry tap counts by stop and hour; a drainage asset map; rainfall and tide gauges; anonymised Land Use Charge property counts.","Join Waze for Cities and feed live travel times to LASTMA.","Pilot smart traffic lights on one corridor, with before-and-after measurement published.","Produce a phone and satellite-based population estimate between censuses."],
+ risks:["Smart signals can fail if detection and maintenance are weak, as Omaha found.","Privacy: publish only aggregated data, never individual trips."]}
+};
+const pages=$('pages');
+pages.innerHTML=T.map((t,i)=>{const nx=T[i+1];return `<article class="page" id="p-${t.id}" style="--c:${t.c}" aria-label="${t.name}">
+ <div class="top2"><div><div class="kicker"><i></i>${i+1}. ${t.name}</div><h2>${t.h}</h2></div><div class="fact"><b>${t.fact[0]}</b><span>${t.fact[1]}</span></div></div>
+ <div class="sim"><h3>${t.simT}</h3><div class="easy"><span class="lab">The easy maths:</span>${t.easy.map((e,k)=>(k?'<s>→</s>':'')+`<span>${e}</span>`).join('')}</div>${t.ui}</div>
+ <div class="proj"><h3>If Lagos does this</h3><div class="cols">${t.proj.map((p,k)=>`<div class="pc${k===0?' s':''}"><small>${p[0]}</small><b>${p[1]}</b><span>${p[2]}</span></div>`).join('')}</div></div>${(()=>{const x=EX[t.id];return `<details class="expert" data-open="${x.open}" ${x.open?'open':''}><summary><div><b>For officials and experts</b><span class="badge">${x.open?'Detailed':'Optional detail'}</span><br><span>${x.why}</span></div><span class="chev">⌄</span></summary><div class="body"><h4>Key figures and how sure we are</h4><div class="scroll"><table class="stack"><thead><tr><th>Figure</th><th>Value</th><th>Source and confidence</th></tr></thead><tbody>${x.figs.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table></div>${x.table?`<h4>Corridor by corridor</h4><div class="scroll"><table class="stack"><thead><tr><th>${x.table.head[0]}</th><th>${x.table.head[1]}</th></tr></thead><tbody>${x.table.rows.map(r=>`<tr><td>${r[0]}</td><td style="font-weight:400;white-space:normal">${r[1]}</td></tr>`).join('')}</tbody></table></div>`:''}<div class="two"><div><h4>The plan in detail</h4><ol>${x.plan.map(s=>`<li>${s}</li>`).join('')}</ol></div><div><h4>Risks and trade-offs</h4><ul>${x.risks.map(s=>`<li>${s}</li>`).join('')}</ul></div></div></div></details>`})()}
+ <details class="maths"><summary>How we did the maths</summary><ul>${t.maths.map(m=>`<li>${m}</li>`).join('')}</ul></details>
+ <div class="pager">${i?`<button class="prev" data-go="${T[i-1].id}">← ${T[i-1].name}</button>`:'<span></span>'}
+ <button class="next" ${nx?`data-go="${nx.id}" style="--nc:${nx.c}"`:'data-go="easywins"'}><span><small>${nx?'Next problem':'Finally'}</small><b>${nx?nx.name:'10 easy wins'}</b></span><span class="arr">${nx?'→':'↓'}</span></button></div>
+</article>`}).join('');
+$('dots').innerHTML=T.map(t=>`<button class="dot" data-go="${t.id}" aria-label="${t.name}" style="--c:${t.c}"></button>`).join('');
+$('navlinks').innerHTML=`<button data-top="1">Map</button>`+T.map(t=>`<button data-go="${t.id}">${t.name}</button>`).join('');
+
+let curPage=T[0].id;
+const show=(id,scroll)=>{if(id==='easywins'){$('easywins').scrollIntoView({behavior:'smooth'});return}
+ if(!T.some(t=>t.id===id))return;curPage=id;const idx=T.findIndex(t=>t.id===id);
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));
+ document.querySelectorAll('.dot').forEach((d,k)=>{d.classList.toggle('on',k===idx);d.classList.toggle('done',k<idx)});
+ document.querySelectorAll('nav .links button[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+ $('count').textContent=`Problem ${idx+1} of ${T.length}`;
+ try{history.replaceState(null,'','#'+id)}catch(e){}
+ if(scroll)$('reader').scrollIntoView({behavior:'smooth'});
+ const rd=()=>{if(id==='flooding')flDraw();if(id==='transit')calc.transit()};requestAnimationFrame(rd);setTimeout(rd,120);setTimeout(rd,500)};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go,true);return}if(e.target.closest('[data-top]'))$('top').scrollIntoView({behavior:'smooth'})});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;const i=T.findIndex(t=>t.id===curPage);if(e.key==='ArrowRight'&&i<T.length-1)show(T[i+1].id);if(e.key==='ArrowLeft'&&i>0)show(T[i-1].id)});
+let tx=null;pages.addEventListener('touchstart',e=>{if(e.target.closest('input,.fig'))return;tx=e.touches[0].clientX},{passive:true});
+pages.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;const i=T.findIndex(t=>t.id===curPage);if(dx<-70&&i<T.length-1)show(T[i+1].id,true);if(dx>70&&i>0)show(T[i-1].id,true)});
+
+/* ---------- map ---------- */
+const svg=$('svg'),mapEl=$('map'),chips=$('chips');
+let cur="all",vb=[0,0,W0,H0],anim=null,popSel=null,popEl=null;
+chips.innerHTML=`<button class="chip" data-k="all" aria-pressed="true" style="--c:#fff"><i></i>All problems</button>`+T.map(t=>`<button class="chip" data-k="${t.id}" aria-pressed="false" style="--c:${t.c}"><i></i>${t.name}</button>`).join('');
+const allSpots=()=>T.filter(t=>cur==="all"||t.id===cur).flatMap(t=>t.spots.map((s,i)=>({t,s,i})));
+const target=()=>{const aw=mapEl.clientWidth,ah=mapEl.clientHeight,asp=aw/ah;
+ if(aw>720&&cur==="all")return[0,0,W0,H0];
+ let xs=[],ys=[];allSpots().forEach(({s})=>{const[x,y]=pj([s[1],s[2]]);xs.push(x);ys.push(y)});
+ let x0=Math.min(...xs)-90,x1=Math.max(...xs)+90,y0=Math.min(...ys)-110,y1=Math.max(...ys)+70;
+ let w=Math.max(x1-x0,aw>720?640:440),h=Math.max(y1-y0,w/asp);w=Math.max(w,h*asp);h=w/asp;
+ if(h>H0){h=H0;w=h*asp}if(w>W0){w=W0;h=w/asp}
+ const cx=(x0+x1)/2,cy=(y0+y1)/2;return[Math.min(Math.max(cx-w/2,0),W0-w),Math.min(Math.max(cy-h/2,0),H0-h),w,h]};
+const drawMap=()=>{const sc=mapEl.clientWidth/vb[2]||1,f=v=>(v/sc).toFixed(2);
+ let o=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2238"/><stop offset="1" stop-color="#040d17"/></linearGradient><linearGradient id="landG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#132a40"/><stop offset="1" stop-color="#0d1e2f"/></linearGradient></defs><rect x="-50" y="-50" width="1200" height="640" fill="#0a2036"/><polygon points="${pts(sea)}" fill="url(#seaG)"/>`;
+ for(let i=0;i<9;i++){const y=60+i*58;o+=`<path class="wave" d="M-40 ${y} q 60 -8 120 0 t 120 0 t 120 0 t 120 0 t 120 0 t 120 0 t 120 0 t 120 0 t 120 0 t 120 0" fill="none" stroke="#5fb0ff" stroke-opacity=".13" stroke-width="${f(1.2)}" stroke-dasharray="${f(30)} ${f(50)}" style="animation-delay:-${i*1.3}s"/>`}
+ o+=`<polygon points="${pts(mainland)}" fill="url(#landG)" stroke="#2c5577" stroke-width="${f(1.2)}"/><polygon points="${pts(pen)}" fill="url(#landG)" stroke="#2c5577" stroke-width="${f(1.2)}"/>`;
+ o+=roads.map(r=>`<path d="${path(r)}" fill="none" stroke="#ffcf6b" stroke-opacity=".22" stroke-width="${f(2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+ o+=lights.map(([x,y,r,d])=>`<circle class="lt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r/Math.sqrt(sc)).toFixed(2)}" fill="#ffd36b" style="animation-delay:-${d}s"/>`).join('');
+ const sp=allSpots().map(({t,s,i})=>({t,s,i,p:pj([s[1],s[2]])}));
+ towns.forEach(([n,lo,la,w])=>{const[x,y]=pj([lo,la]);if(!w&&sp.some(({p})=>Math.hypot(p[0]-x,p[1]-y)*sc<40))return;o+=`<text x="${x}" y="${y}" font-size="${f(w?14:13)}" font-weight="${w?400:600}" ${w?'font-style="italic"':''} fill="${w?'#6f9cc4':'#c7d6e6'}" fill-opacity="${w?.9:.75}" text-anchor="middle">${n}</text>`});
+ sp.forEach(({t,s,i,p:[x,y]})=>{const on=popSel&&popSel.t===t&&popSel.i===i;o+=`<g class="mk" data-t="${t.id}" data-i="${i}"><circle cx="${x}" cy="${y}" r="${f(on?28:18)}" fill="url(#glow)" style="mix-blend-mode:screen"/><circle cx="${x}" cy="${y}" r="${f(16)}" fill="${t.c}" opacity=".35"/><circle class="pulse" cx="${x}" cy="${y}" r="${f(10)}" fill="${t.c}"/><circle cx="${x}" cy="${y}" r="${f(on?10:7)}" fill="${t.c}" stroke="#fff" stroke-width="${f(on?3:2)}"/><circle cx="${x}" cy="${y}" r="${f(22)}" fill="transparent"/></g>`});
+ svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));svg.innerHTML=o;placePop()};
+const go=()=>{const to=target(),from=vb.slice(),t0=performance.now(),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;cancelAnimationFrame(anim);const st=n=>{const k=rm?1:Math.min((n-t0)/700,1),e=1-(1-k)**3;vb=from.map((v,i)=>v+(to[i]-v)*e);drawMap();if(k<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)};
+const placePop=()=>{if(!popEl||!popSel)return;const[x,y]=pj([popSel.s[1],popSel.s[2]]);const W=mapEl.clientWidth,H=mapEl.clientHeight;let px=(x-vb[0])/vb[2]*W,py=(y-vb[1])/vb[3]*H;const pw=popEl.offsetWidth;px=Math.min(Math.max(px,pw/2+8),W-pw/2-8);popEl.classList.toggle('below',py<popEl.offsetHeight+30);popEl.style.left=px+'px';popEl.style.top=py+'px'};
+const closePop=()=>{if(popEl)popEl.remove();popEl=null;popSel=null};
+const openPop=(t,i)=>{closePop();popSel={t,i,s:t.spots[i]};popEl=document.createElement('div');popEl.className='pop';popEl.style.setProperty('--c',t.c);
+ popEl.innerHTML=`<button class="x" aria-label="Close">×</button><span class="tag"><i></i>${t.name}</span><h3></h3><p></p><button class="go">See the simple fix ↓</button>`;
+ popEl.querySelector('h3').textContent=t.spots[i][0];popEl.querySelector('p').textContent=t.spots[i][3];
+ popEl.querySelector('.x').onclick=()=>{closePop();drawMap()};popEl.querySelector('.go').onclick=()=>show(t.id,true);
+ mapEl.appendChild(popEl);drawMap()};
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.k;if(cur!=='all')show(cur,false);chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));closePop();go()});
+svg.addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)openPop(T.find(x=>x.id===g.dataset.t),+g.dataset.i)});
+const roMap=new ResizeObserver(()=>{vb=target();drawMap()});roMap.observe(mapEl);
+
+/* ---------- flood sim ---------- */
+const fl={b:[false,false,true,false,false,true,false,false],canal:true,rain:true};
+const flDraw=()=>{const s=$('fl-svg');const W=s.clientWidth,H=s.clientHeight,n=8;if(!W)return;
+ const left=10,right=W-Math.max(64,W*.12),step=(right-left)/n,gy=i=>H*.42+i*(H*.36/n);
+ const lowest=fl.b.lastIndexOf(true),flooded=i=>!fl.canal||i<=lowest;
+ let o=`<polygon points="0,${gy(0)+30} ${right},${gy(n)+30} ${W},${gy(n)+30} ${W},${H} 0,${H}" fill="color-mix(in srgb,var(--ink) 10%,transparent)"/>`;
+ const cw=W-right-8;o+=`<rect x="${right+4}" y="${gy(n)+16}" width="${cw}" height="${H-gy(n)-16}" rx="6" fill="${fl.canal?'#2f8fe0':'#7a5a34'}"/><text x="${right+4+cw/2}" y="${gy(n)+40}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Canal</text>`;
+ for(let i=0;i<n;i++){const x=left+i*step,y=gy(i),w=step*.66,hh=Math.min(64,step*.9),hx=x+step*.17,top=y+30-hh,blk=fl.b[i];
+  o+=`<line x1="${x}" y1="${y+36}" x2="${x+step}" y2="${gy(i+1)+36}" stroke="${blk?'#7a5a34':'#2f8fe0'}" stroke-width="8" stroke-linecap="round"/>`;if(!blk&&fl.rain&&fl.canal&&i>lowest)o+=`<line class="flowA" x1="${x}" y1="${y+36}" x2="${x+step}" y2="${gy(i+1)+36}" stroke="#fff" stroke-width="3"/>`;
+  if(blk)o+=`<circle cx="${x+step/2}" cy="${(y+gy(i+1))/2+36}" r="9" fill="#7a5a34"/>`;
+  o+=`<g class="hs" data-i="${i}" style="cursor:pointer"><rect x="${hx}" y="${top}" width="${w}" height="${hh}" rx="3" fill="${flooded(i)?'#cfd6df':'#f3f0e6'}" stroke="#555"/><polygon points="${hx-4},${top} ${hx+w/2},${top-hh*.4} ${hx+w+4},${top}" fill="#c0503a"/><rect x="${hx+w*.38}" y="${top+hh*.5}" width="${w*.24}" height="${hh*.5}" fill="#6b4a2f"/>`;
+  if(flooded(i))o+=`<rect x="${hx-6}" y="${top+hh*.55}" width="${w+12}" height="${hh*.45+6}" fill="#3fa9f5" opacity=".75"/>`;
+  o+=`<text x="${hx+w/2}" y="${top-hh*.08}" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">${i+1}</text></g>`}
+ if(fl.rain){let sd=11;const r2=()=>(sd=sd*16807%2147483647)/2147483647;for(let k=0;k<50;k++){const x=r2()*W;o+=`<line class="drop" x1="${x}" y1="0" x2="${x-4}" y2="14" stroke="#7cc4ff" stroke-width="1.5" style="animation-delay:-${(r2()*.9).toFixed(2)}s"/>`}}
+ s.innerHTML=o;const c=[...Array(n).keys()].filter(flooded).length;
+ $('fl-say').innerHTML=!fl.canal?`The canal is blocked, so <em>all ${n} homes flood</em>, even the clean ones. That's why the big canals must be cleared first.`:c===0?`Every drain flows into a clear canal. The rain keeps falling, but <em>the street stays dry</em>: all 8 homes, about 32 people.`:`One blocked drain at home ${lowest+1} floods <em>${c} homes</em>, about ${c*4} people. Clear it and they all stay dry.`;
+ $('fl-canal').textContent=fl.canal?'Block the canal':'Clear the canal';$('fl-rain').textContent=fl.rain?'Stop the rain':'Make it rain'};
+document.addEventListener('click',e=>{const h=e.target.closest('.hs');if(h){fl.b[+h.dataset.i]=!fl.b[+h.dataset.i];flDraw()}
+ if(e.target.id==='fl-canal'){fl.canal=!fl.canal;flDraw()}if(e.target.id==='fl-rain'){fl.rain=!fl.rain;flDraw()}if(e.target.id==='fl-reset'){fl.b=[false,false,true,false,false,true,false,false];fl.canal=true;fl.rain=true;flDraw()}if(e.target.id==='fl-fix'){fl.b=fl.b.map(()=>false);fl.canal=true;fl.rain=true;flDraw()}});
+const roFl=new ResizeObserver(flDraw);roFl.observe($('fl-fig'));
+
+/* ---------- calculators ---------- */
+const P=[1,10,100,1000,10000,100000,1000000];
+const out=(p,lead,num,what,bp)=>{$(p+'-lead').textContent=lead;$(p+'-num').textContent=num;$(p+'-what').textContent=what;$(p+'-bp').innerHTML=bp.map(b=>`<div><b>${b[0]}</b>${b[1]}</div>`).join('')};
+const calc={
+ rubbish(){const p=P[+$('rb-p').value],b=+$('rb-b').value;$('rb-p-o').textContent=nf(p);$('rb-b-o').textContent=b;
+  const bot=p*b*52,kg=bot/40,cr=kg*250;
+  out('rb',`If ${p===1?'you':nf(p)+' Lagosians'} return ${b} bottles a week, in one year:`,naira(cr),'goes onto Cowry cards',[[word(cr/750),'free train trips (Marina–Mile 2)'],[kg>=1000?word(kg/1000)+' tonnes':word(kg)+' kg','of plastic for recyclers'],[word(bot),'bottles kept out of drains']])},
+ traffic(){const p=+$('tr-p').value/100;$('tr-p-o').textContent=Math.round(p*100)+'%';
+  const cut=1-(1-p)**2,base=30,n8=Math.round(base*(1-p)),n7=6+(base-n8);
+  $('tr-7').innerHTML='<i class="car"></i>'.repeat(n7);$('tr-8').innerHTML=`<i class="car${n8>24?' jam':''}"></i>`.repeat(n8);$('tr-n7').textContent=n7+' cars';$('tr-n8').textContent=n8+' cars';
+  out('tr',p?`If ${Math.round(p*100)} in every 100 drivers leave an hour earlier:`:'Move the slider to shift some drivers.',Math.round(2.21*60*cut)+' minutes','back in your day, every day',[[Math.round(cut*100)+'%','less jam at 8am'],['up to '+word(14.12e6*cut),'hours saved across Lagos daily']])},
+ power(){const hs=[1,10,100,1000,5000,20000],h=hs[+$('pw-h').value];$('pw-h-o').textContent=nf(h);const kwh=h*12,shops=kwh/1.1;
+  const show=Math.min(Math.round(shops),33);$('pw-ic').innerHTML='<i class="ic"></i>'.repeat(show)+(shops>33?`<span style="align-self:center;font-weight:700;font-size:14px">+${word(shops-33)} more</span>`:'');
+  out('pw',`If ${h===1?'one home sells':nf(h)+' homes sell'} spare solar every day:`,word(shops)+' shops','switch off their generators',[[naira(kwh*1300*365),'saved on petrol a year'],[word(kwh)+' litres','of petrol not burned daily']])},
+ water(){const r=+$('wt-r').value,hs=[1,10,100,1000,10000,100000],h=hs[+$('wt-h').value];$('wt-r-o').textContent=r+' m²';$('wt-h-o').textContent=nf(h);
+  const caught=Math.min(2000,r*50*.8),fill=2000/(r*.8),yr=r*1783*.8;
+  out('wt',`Your ${r} m² roof fills a 2,000-litre tank with just ${Math.round(fill)} mm of rain. In one heavy storm, ${h===1?'one home':nf(h)+' homes'} hold back:`,word(h*caught)+' litres','of floodwater off the streets',[[word(yr/25),'jerrycans of rain on your roof a year'],[(h*caught/2.5e6>=1?word(h*caught/2.5e6):(h*caught/2.5e6).toFixed(2)),'Olympic pools of floodwater held back']])},
+ coast(){const y=+$('cs-y').value;$('cs-y-o').textContent=y+(y===1?' year':' years');const pit=1.476*y*1e6/7140;
+  $('cs-ic').innerHTML='<i class="ic"></i>'.repeat(Math.ceil(pit/25));
+  out('cs',`At today's rate, in ${y} ${y===1?'year':'years'} the sea takes:`,word(pit)+' football pitches','of Lagos land',[[(1.476*y).toFixed(1)+' km²','of land gone'],['₦'+word(2.55e12*y),'lost to erosion over that time']])},
+ homes(){const rent=+document.querySelector('#hm-area .sbtn:not(.ghost)').dataset.v,yrs=+document.querySelector('#hm-yrs .sbtn:not(.ghost)').dataset.v,up=rent*yrs,m=up/70000;
+  $('hm-ic').innerHTML='<i class="ic"></i>'.repeat(Math.ceil(m));
+  out('hm',`Saving ${naira(up)} on minimum wage, spending nothing else, takes:`,Math.round(m)+' months','of your whole salary',[[naira(rent/12),'a month if rent were monthly'],[Math.round(rent/12/70000*100)+'%','of minimum wage each month']])},
+ transit(){const f=+$('ts-f').value;$('ts-f-o').textContent=f;const w=30/f,saved=7.5-w,hrs=15000*saved/60;
+  const s=$('ts-svg');const W=s.clientWidth,H=s.clientHeight;if(W){const cx=W/2,cy=H/2,R=Math.min(W,H)/2-12;let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="color-mix(in srgb,var(--ink) 15%,transparent)" stroke-width="10"/>`;
+  for(let k=0;k<f;k++){const a=k/f*2*Math.PI-Math.PI/2;o+=`<circle cx="${(cx+R*Math.cos(a)).toFixed(1)}" cy="${(cy+R*Math.sin(a)).toFixed(1)}" r="9" fill="#a98bff" stroke="var(--bg)" stroke-width="3"/>`}
+  o+=`<text x="${cx}" y="${cy+6}" font-size="15" font-weight="700" text-anchor="middle" fill="var(--soft)">1 hour</text>`;s.innerHTML=o}
+  out('ts',`With ${f} trains an hour instead of 4, your average wait is:`,w.toFixed(1)+' minutes','instead of 7.5',[[saved.toFixed(1)+' min','saved on every trip'],[nf(sig(hrs))+' hours','of waiting saved daily, line-wide']])}
+};
+document.addEventListener('input',e=>{const pg=e.target.closest('.page');if(pg){const id=pg.id.slice(2);if(calc[id])calc[id]()}});
+document.addEventListener('click',e=>{const b=e.target.closest('#hm-area .sbtn,#hm-yrs .sbtn');if(!b)return;b.parentElement.querySelectorAll('.sbtn').forEach(x=>x.classList.add('ghost'));b.classList.remove('ghost');calc.homes()});
+/* data scenarios */
+let sc=0;const drawSc=()=>{$('dt-scn').innerHTML=SC.map((s,i)=>`<button class="sbtn${i===sc?'':' ghost'}" data-sc="${i}">${s[0]}</button>`).join('');
+ const s=SC[sc];$('dt-flow').innerHTML=`<div><small>What the data sees</small><p></p></div><div><small>What the government does</small><p></p></div><div><small>What Lagosians get</small><p></p></div>`;
+ $('dt-flow').querySelectorAll('p').forEach((p,k)=>p.textContent=s[k+1])};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b){sc=+b.dataset.sc;drawSc()}});
+drawSc();Object.values(calc).forEach(fn=>fn());
+
+/* ---------- easy wins & sources ---------- */
+const easy=[["Drain discount","Pay less Land Use Charge if your house has a working drain."],["Drain reward","Report rubbish dumped in a drain and get a quarter of the fine."],["Spread the rush hour","Offices and schools start at different times."],["Bottles for fares","Station machines top up your Cowry card."],["Sell your solar","Homes and shops can sell spare power to the grid."],["Rain tank discount","Catch rain on your roof and pay less Land Use Charge."],["Empty homes charge","Owners of empty luxury flats pay a yearly charge that funds affordable rent."],["Pay communities to plant the coast","Pay villages per surviving mangrove."],["Join Waze for Cities","Free live traffic data for LASTMA."],["Lagos Scorecard","A monthly public dashboard of drains cleaned, rubbish collected and water delivered."]];
+$('winlist').innerHTML=easy.map(w=>`<div><b>${w[0]}</b><span>${w[1]}</span></div>`).join('');
+const S=[["World Bank Lagos Diagnostic (2023)","https://documents1.worldbank.org/curated/en/099062123034024444/pdf/P17503106a495a0c90af5f0c3f872c99b4f.pdf"],["Plastic causes 70% of drain blockages (Oriental News)","https://orientalnewsng.com/plastic-wastes-constitutes-70-of-drainage-blockages-in-lagos-sanwo-olu/"],["PET prices in Lagos (Nairametrics)","https://nairametrics.com/2025/07/11/from-trash-to-millions-how-plastic-waste-collectors-in-nigeria-are-cashing-in/"],["50cl PET bottle weights (FoodBev)","https://www.foodbev.com/?p=60700"],["Blue Line fares (Mapa-Metro)","https://mapa-metro.com/en/nigeria/lagos/lagos-blue-line-metro-map.htm"],["Lagos traffic cost (Vanguard, Danne Institute)","https://www.vanguardngr.com/2021/02/lagos-loses-n4trn-annually-14-12m-hours-daily-to-traffic-congestion/"],["Lagos remote-work policy (Nairametrics)","https://nairametrics.com/2025/02/12/lagos-state-cancels-remote-work-for-public-servants-from-march-31-2025"],["Lagos solar output (profileSOLAR)","https://profilesolar.com/locations/Nigeria/Lagos/"],["Generator fuel use (US EPA HERO)","https://hero.epa.gov/hero/index.cfm/reference/details/reference_id/8751500"],["Petrol prices, Nov 2026 (Legit)","https://www.legit.ng/business-economy/energy/1739753-nnpc-mobil-filling-stations-release-petrol-prices-costs-rise/"],["₦5.3trn spent on generator fuel (Nairametrics)","https://nairametrics.com/2024/10/11/small-business-owners-in-lagos-spend-n5-3-trillion-annually-on-fueling-generators-report"],["NERC Net Billing Regulations 2026 (DLA Piper)","https://www.dlapiperafrica.com/en/nigeria/insights/2026/nerc_net_billing_regulations_2026"],["Lagos rainfall (Climate-Data.org)","https://en.climate-data.org/africa/nigeria/lagos/lagos-552/"],["Lagos household size (NBS MICS)","https://nigerianstat.gov.ng/download/631"],["Lagos coastline and erosion (Taylor & Francis, 2026)","https://www.tandfonline.com/doi/10.1080/19475705.2026.2688688"],["Mangroves and waves (TU Delft)","https://repository.tudelft.nl/record/uuid:c77ceec8-8db6-4080-b5bb-f414dca9d39d"],["Wide mangrove belts (Deltares via PreventionWeb)","https://www.preventionweb.net/quick/94602"],["Vancouver Empty Homes Tax (2025)","https://vancouver.ca/files/cov/2025-empty-homes-tax-annual-report.pdf"],["Lagos rents (The Numbers)","https://thenumbersng.com/lagos-needs-n6-trillion-yearly-to-close-housing-gap-as-rents-outpace-incomes/"],["Lagos rail ridership (Nairametrics, 2026)","https://nairametrics.com/2026/10/28/why-the-lagos-blue-and-red-lines-are-not-reducing-traffic-tonami-playman/"],["Adaptive signals in five US metros (US DOT ITS)","https://www.itskrs.its.dot.gov/2007-b00315"],["Waze for Cities is free (Waze)","https://www.waze.com/beacons"],["Lagos airport growth (BusinessDay)","https://businessday.ng/aviation/article/mma2-regional-operations-to-decongest-lagos-airport-expand-passenger-choice/"],["Conflicting passenger figures (Guardian)","https://guardian.ng/?p=2931181"]];
+$('srcs').innerHTML=S.map(s=>`<li><a href="${s[1]}">${s[0]}</a></li>`).join('');
+
+const h=location.hash.slice(1);show(T.some(t=>t.id===h)?h:T[0].id,false);if(T.some(t=>t.id===h))setTimeout(()=>$('reader').scrollIntoView(),50);
+}
+</script>
+</body>
+</html>
